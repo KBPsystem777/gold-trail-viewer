@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Gold Trail - BSP Provenance Tracker",
-  description: "Track gold provenance for BSP transactions",
+  title: "AuroProvenance by AuroSoft",
+  description: "Secure Gold Provenance Ledger by AuroSoft",
   manifest: "/manifest.json",
 };
 

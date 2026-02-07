@@ -13,15 +13,16 @@ interface SpatialProvenanceMapProps {
   transaction: Transaction;
 }
 
-// Map coordinates for the 7 stages
+// Map coordinates for the 8 stages
 const STAGE_COORDINATES = [
-  { x: 100, y: 150 }, // Mining
-  { x: 250, y: 300 }, // Assay
-  { x: 450, y: 200 }, // Refinement
-  { x: 600, y: 350 }, // Weighing
-  { x: 800, y: 250 }, // Transport
-  { x: 950, y: 450 }, // BSP Reception
-  { x: 1100, y: 300 }, // Vault Storage
+  { x: 100, y: 150 }, // Branch Purchase
+  { x: 250, y: 300 }, // Approval
+  { x: 400, y: 180 }, // IDR Creation
+  { x: 550, y: 350 }, // Transport
+  { x: 700, y: 200 }, // Melting
+  { x: 850, y: 400 }, // Delivery Note
+  { x: 1000, y: 250 }, // BSP Delivery
+  { x: 1150, y: 450 }, // BSP Payment
 ];
 
 export const SpatialProvenanceMap = ({
@@ -39,12 +40,11 @@ export const SpatialProvenanceMap = ({
 
   // For testing/pacing - slowly "move" the avatar if it's the first time
   useEffect(() => {
-    // Find how many stages are completed in reality
-    // For demo, we just simulate progress up to the current status
+    // Realistic progress mapping based on status
     const progressMap = {
-      Settled: 7,
+      Settled: 8,
       "In Transit": 5,
-      Flagged: 2,
+      Flagged: 3,
     };
 
     const target = progressMap[transaction.status] || 1;
@@ -136,7 +136,7 @@ export const SpatialProvenanceMap = ({
 
         {/* Sites */}
         {STAGE_COORDINATES.map((coord, idx) => {
-          const stage = transaction.provenanceStages[idx];
+          const stage = transaction.provenanceStages?.[idx];
           if (!stage) return null;
 
           return (
@@ -191,7 +191,7 @@ export const SpatialProvenanceMap = ({
 
           <div className="mt-4 h-1 w-full bg-white/10 rounded-full overflow-hidden">
             <motion.div
-              animate={{ width: `${((currentProgressIndex + 1) / 7) * 100}%` }}
+              animate={{ width: `${((currentProgressIndex + 1) / 8) * 100}%` }}
               className="h-full bg-gold-500 shadow-[0_0_10px_#d4af37]"
             />
           </div>

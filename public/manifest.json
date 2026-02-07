@@ -1,7 +1,7 @@
 {
-  "name": "Gold Trail - BSP Provenance Tracker",
-  "short_name": "Gold Trail",
-  "description": "Track gold provenance for BSP transactions",
+  "name": "AuroProvenance by AuroSoft",
+  "short_name": "AuroProvenance",
+  "description": "Secure Gold Provenance Ledger by AuroSoft",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

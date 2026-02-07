@@ -12,13 +12,14 @@ export interface Transaction {
 export interface ProvenanceStage {
   id: string;
   type:
-    | "mining"
-    | "assay"
-    | "refinement"
-    | "weighing"
+    | "branch_purchase"
+    | "approval_payout"
+    | "idr_creation"
     | "transport"
-    | "reception"
-    | "storage";
+    | "melting"
+    | "delivery_note"
+    | "bsp_delivery"
+    | "bsp_payment";
   icon: string; // Emoji or icon name
   title: string;
   description: string; // 1-2 sentences

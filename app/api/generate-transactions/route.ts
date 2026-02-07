@@ -21,7 +21,7 @@ Create ${count} transactions with the following structure:
 - origin: Philippine mining locations (Benguet, Davao, Zambales, etc.)
 - destination: BSP facilities (BSP Manila, BSP Cebu, etc.)
 
-For each transaction, generate a complete provenance trail with 7 stages:
+For each transaction, generate a "provenanceStages" array with 7 stages:
 1. Mining (location, date, miner ID)
 2. Assay (purity %, assayer name, lab location)
 3. Refinement (final purity, refiner ID)
@@ -30,7 +30,7 @@ For each transaction, generate a complete provenance trail with 7 stages:
 6. BSP Reception (receiving officer, facility)
 7. Vault Storage (vault ID, storage date)
 
-For each stage, include:
+For each stage in "provenanceStages", include:
 - id: random uuid
 - type: [mining, assay, refinement, weighing, transport, reception, storage]
 - icon: appropriate emoji
@@ -39,7 +39,7 @@ For each stage, include:
 - location
 - responsibleParty
 - hashReference (realistic looking blockchain hash starting with 0x)
-- brief description (1-2 sentences)
+- description: (brief description 1-2 sentences)
 - metadata: { key: value } relevant to the stage
 
 Return ONLY a JSON object with a "transactions" array.

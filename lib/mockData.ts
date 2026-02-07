@@ -1,120 +1,151 @@
-import { Transaction } from "./types";
+import { Transaction, ProvenanceStage } from "./types";
 
-export const MOCK_TRANSACTIONS: Transaction[] = [
-  {
-    id: "AU-2026-0001",
-    batchId: "AU-2026-0001",
-    weight: 1.25,
-    status: "Settled",
-    date: "2026-02-05T10:00:00Z",
-    origin: "Benguet Mine Site A",
-    destination: "BSP Manila",
-    provenanceStages: [
-      {
-        id: "stg-1",
-        type: "mining",
-        icon: "⛏️",
-        title: "Gold Extraction",
-        description:
-          "Raw gold extracted from Benguet mine site A with certified environmental clearance.",
-        timestamp: "2026-02-01T08:00:00Z",
-        location: "Benguet, PH",
-        responsibleParty: "Benguet Mining Corp",
-        hashReference: "0x4f3a...9b2c",
-        metadata: { minerId: "MIN-992" },
-      },
-      {
-        id: "stg-2",
-        type: "assay",
-        icon: "🧪",
-        title: "Purity Verification",
-        description: "Gold purity verified at 96.3% by certified assayer.",
-        timestamp: "2026-02-02T11:30:00Z",
-        location: "Zambales Lab",
-        responsibleParty: "QC Lab Verifiers",
-        hashReference: "0x7d2e...1f4g",
-        metadata: { purity: "96.3%", labId: "LAB-X1" },
-      },
-      {
-        id: "stg-3",
-        type: "refinement",
-        icon: "🏭",
-        title: "Refinement Process",
-        description: "Gold refined to 99.9% purity standard.",
-        timestamp: "2026-02-03T09:15:00Z",
-        location: "Metro Manila Refinery",
-        responsibleParty: "Purity Refiners Inc",
-        hashReference: "0xa1b2...c3d4",
-        metadata: { finalPurity: "99.9%" },
-      },
-      {
-        id: "stg-4",
-        type: "weighing",
-        icon: "⚖️",
-        title: "Official Weighing",
-        description: "Final weight certified: 1.25kg",
-        timestamp: "2026-02-04T14:45:00Z",
-        location: "BSP Weighing Station",
-        responsibleParty: "BSP Certifier 04",
-        hashReference: "0xe5f6...g7h8",
-        metadata: { certifiedWeight: "1.25kg" },
-      },
-      {
-        id: "stg-5",
-        type: "transport",
-        icon: "🚚",
-        title: "Secure Transport",
-        description: "Armored transport to BSP facility.",
-        timestamp: "2026-02-05T07:00:00Z",
-        location: "En route to BSP",
-        responsibleParty: "SafeLogistics PH",
-        hashReference: "0x9i8j...7k6l",
-        metadata: { vehicleId: "ARM-007" },
-      },
-      {
-        id: "stg-6",
-        type: "reception",
-        icon: "📦",
-        title: "BSP Receiving",
-        description: "Received at BSP Gold Buying Center.",
-        timestamp: "2026-02-05T09:30:00Z",
-        location: "BSP Manila",
-        responsibleParty: "BSP Intake Officer",
-        hashReference: "0x5m4n...3o2p",
-        metadata: { intakeId: "IN-2026-001" },
-      },
-      {
-        id: "stg-7",
-        type: "storage",
-        icon: "🔐",
-        title: "Vault Storage",
-        description: "Secured in BSP central vault.",
-        timestamp: "2026-02-05T10:00:00Z",
-        location: "BSP Manila Vault",
-        responsibleParty: "Vault Custodian",
-        hashReference: "0x1q2r...3s4t",
-        metadata: { vaultId: "VLT-0A" },
-      },
-    ],
-  },
-  {
-    id: "AU-2026-0002",
-    batchId: "AU-2026-0002",
-    weight: 2.1,
-    status: "Flagged",
-    date: "2026-02-06T15:00:00Z",
-    origin: "Davao River Basin",
-    destination: "BSP Manila",
-    provenanceStages: [],
-  },
-  {
-    id: "AU-2026-0003",
-    batchId: "AU-2026-0003",
-    weight: 0.85,
-    status: "In Transit",
-    date: "2026-02-07T12:00:00Z",
-    origin: "Zambales Mining District",
-    destination: "BSP Manila",
-    provenanceStages: [],
-  },
+const STAGE_TYPES = [
+  "branch_purchase",
+  "approval_payout",
+  "idr_creation",
+  "transport",
+  "melting",
+  "delivery_note",
+  "bsp_delivery",
+  "bsp_payment",
+] as const;
+
+const LOCATIONS = [
+  "Cebuana – Baguio Branch",
+  "Cebuana – Davao Branch",
+  "Cebuana – Cebu Branch",
+  "La Union Melting Station",
+  "Batangas Melting Station",
+  "Head Office",
+  "BSP Manila",
+  "BSP Davao",
 ];
+
+const ORIGINS = [
+  "Ganamoto Miners (Minahang Bayan)",
+  "Benguet Small-Scale Mining",
+  "Davao Gold Artisans",
+  "Zambales Mining Co-op",
+];
+
+const STAFF_NAMES = [
+  "Koleen BP",
+  "Odessa Assed",
+  "Rose Ferrer",
+  "Andre Gan",
+  "Dwight Ramos",
+  "Alec Dy-Liacco",
+  "Ria Santos",
+  "Ibarra Cruz",
+  "Branch Manager",
+  "Area Technical Officer",
+];
+
+const generateStages = (
+  batchId: string,
+  startDate: Date,
+): ProvenanceStage[] => {
+  return STAGE_TYPES.map((type, idx) => {
+    const timestamp = new Date(startDate);
+    timestamp.setHours(timestamp.getHours() + idx * 4); // Spread over time
+
+    const stageData: Record<
+      string,
+      { icon: string; title: string; desc: string }
+    > = {
+      branch_purchase: {
+        icon: "🏪",
+        title: "Branch Gold Buying",
+        desc: "Gold purchased from KYC-verified SSM. Weight and assay recorded with image proof.",
+      },
+      approval_payout: {
+        icon: "✅",
+        title: "Approval & Seller Payout",
+        desc: "Transaction approved by Branch Manager and payout initialized to seller.",
+      },
+      idr_creation: {
+        icon: "📄",
+        title: "Internal Delivery Receipt (IDR)",
+        desc: "BDT created IDR to transfer gold from branch to assigned melting station.",
+      },
+      transport: {
+        icon: "🚚",
+        title: "Transport to Melting Station",
+        desc: "Gold released by branch and transported to melting station.",
+      },
+      melting: {
+        icon: "🔥",
+        title: "Gold Melting & Bar Creation",
+        desc: "ATO received gold, recorded melting process, and created a gold bar.",
+      },
+      delivery_note: {
+        icon: "🧾",
+        title: "Treasury Delivery Note",
+        desc: "Treasury selected gold bar and generated BSP delivery note.",
+      },
+      bsp_delivery: {
+        icon: "🏦",
+        title: "Delivery to BSP",
+        desc: "Gold bar shipped and received by BSP. Reception number recorded.",
+      },
+      bsp_payment: {
+        icon: "💰",
+        title: "BSP Payment Settlement",
+        desc: "Two-part BSP payment logged: initial 95% and final 5% settlement.",
+      },
+    };
+
+    const data = stageData[type];
+
+    return {
+      id: `stg-${batchId}-${idx}`,
+      type: type as any,
+      icon: data.icon,
+      title: data.title,
+      description: data.desc,
+      timestamp: timestamp.toISOString(),
+      location: LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)],
+      responsibleParty:
+        STAFF_NAMES[Math.floor(Math.random() * STAFF_NAMES.length)],
+      hashReference: `0x${Math.random().toString(16).slice(2, 42)}`,
+      metadata: {
+        verificationCode: `V-${Math.floor(Math.random() * 9000) + 1000}`,
+        certified: true,
+      },
+    };
+  });
+};
+
+const generateMockTransactions = (count: number): Transaction[] => {
+  const transactions: Transaction[] = [];
+
+  for (let i = 1; i <= count; i++) {
+    const id = `AU-V2-2026-${String(i).padStart(4, "0")}`;
+    const date = new Date();
+    date.setDate(date.getDate() - Math.floor(Math.random() * 30));
+
+    const status: Transaction["status"][] = [
+      "Settled",
+      "In Transit",
+      "Flagged",
+    ];
+    const currentStatus = status[Math.floor(Math.random() * status.length)];
+
+    transactions.push({
+      id,
+      batchId: id,
+      weight: parseFloat((Math.random() * 4.5 + 0.5).toFixed(2)),
+      status: currentStatus,
+      date: date.toISOString(),
+      origin: ORIGINS[Math.floor(Math.random() * ORIGINS.length)],
+      destination: "BSP Manila Vault",
+      provenanceStages: generateStages(id, date),
+    });
+  }
+
+  // Randomize the order of the generated transactions
+  return transactions.sort(() => Math.random() - 0.5);
+};
+
+export const MOCK_TRANSACTIONS: Transaction[] = generateMockTransactions(77);
