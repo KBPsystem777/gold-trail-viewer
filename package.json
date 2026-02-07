@@ -2,6 +2,10 @@
   "name": "the-gold-trail",
   "version": "0.1.0",
   "private": true,
+  "author": {
+    "name": "Koleen Paunon",
+    "email": "koleen.bp@outlook.com"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
