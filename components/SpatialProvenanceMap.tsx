@@ -37,6 +37,9 @@ export const SpatialProvenanceMap = ({
 
   const mapRef = useRef<HTMLDivElement>(null);
   const constraintsRef = useRef<HTMLDivElement>(null);
+  const scale = useMotionValue(1);
+  const initialPinchDistance = useRef<number | null>(null);
+  const initialScale = useRef<number>(1);
 
   // For testing/pacing - slowly "move" the avatar if it's the first time
   useEffect(() => {
@@ -68,10 +71,57 @@ export const SpatialProvenanceMap = ({
     }
   };
 
+  /**
+   * Zoom Handlers for Pinch-to-Zoom and Desktop Scroll
+   */
+  const handleWheel = (e: React.WheelEvent) => {
+    // Scroll up = Zoom in, Scroll down = Zoom out
+    const delta = e.deltaY * -0.001;
+    const newScale = Math.min(Math.max(scale.get() + delta, 0.5), 2.0);
+    scale.set(newScale);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const distance = Math.hypot(
+        e.touches[0].pageX - e.touches[1].pageX,
+        e.touches[0].pageY - e.touches[1].pageY,
+      );
+      initialPinchDistance.current = distance;
+      initialScale.current = scale.get();
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && initialPinchDistance.current !== null) {
+      const distance = Math.hypot(
+        e.touches[0].pageX - e.touches[1].pageX,
+        e.touches[0].pageY - e.touches[1].pageY,
+      );
+      // Delta-based scaling relative to initial touch
+      const newScale = Math.min(
+        Math.max(
+          initialScale.current * (distance / initialPinchDistance.current),
+          0.5,
+        ),
+        2.0,
+      );
+      scale.set(newScale);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    initialPinchDistance.current = null;
+  };
+
   return (
     <div
-      className="relative w-screen h-screen bg-gray-900 overflow-hidden text-white"
+      className="relative w-screen h-screen bg-gray-900 overflow-hidden text-white touch-none"
       ref={constraintsRef}
+      onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
     >
       {/* UI Overlay - Top */}
       <div className="absolute top-0 left-0 right-0 z-40 p-6 flex justify-between items-center bg-gradient-to-b from-gray-900/80 to-transparent">
@@ -83,7 +133,7 @@ export const SpatialProvenanceMap = ({
         </button>
         <div className="text-center">
           <div className="text-[10px] font-bold text-gold-500 uppercase tracking-widest">
-            Provenance Map
+            AuroProvenance by AuroSoft
           </div>
           <div className="text-sm font-bold truncate max-w-[150px]">
             {transaction.batchId}
@@ -99,7 +149,8 @@ export const SpatialProvenanceMap = ({
         drag
         dragElastic={0.1}
         dragConstraints={constraintsRef}
-        className="absolute w-[1800px] h-[1000px] bg-[#0c121e] cursor-grab active:cursor-grabbing"
+        style={{ scale }}
+        className="absolute w-[1800px] h-[1000px] bg-[#0c121e] cursor-grab active:cursor-grabbing origin-center"
         initial={{
           x: -STAGE_COORDINATES[0].x + 200,
           y: -STAGE_COORDINATES[0].y + 300,
